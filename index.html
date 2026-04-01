@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediMerge - Unified Patient Records</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --primary: 59 130 246;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .heading-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .hero-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e2937 100%);
+        }
+
+        .nav-link {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .nav-link:hover {
+            color: rgb(234 179 8);
+            transform: translateY(-1px);
+        }
+
+        .feature-card {
+            transition: all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .cta-button {
+            background: linear-gradient(to right, rgb(234 179 8), rgb(245 158 11));
+            transition: all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgb(234 179 8 / 0.3);
+        }
+
+        /* Dashboard Styles */
+        .sidebar-link {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background-color: rgb(23 23 23);
+            color: rgb(147 197 253);
+            border-left: 3px solid rgb(59 130 246);
+        }
+        .tab-button {
+            transition: all 0.2s;
+        }
+        .data-card {
+            transition: all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+        .data-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3);
+        }
+        .source-tag {
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white">
+    <!-- Dashboard Navbar -->
+    <nav class="bg-zinc-950 border-b border-zinc-800 fixed w-full z-50">
+        <div class="max-w-screen-2xl mx-auto px-6">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-2xl shadow-inner">M</div>
+                    <div>
+                        <span class="heading-font text-2xl font-semibold tracking-tighter">MediMerge</span>
+                        <div class="text-[10px] text-blue-400 -mt-1">AI Orchestration</div>
+                    </div>
+                </div>
+
+                <!-- Search -->
+                <div class="flex-1 max-w-md mx-8">
+                    <div class="relative">
+                        <input 
+                            id="patient-search"
+                            type="text" 
+                            placeholder="Search patient by name or ID (e.g. Ahmed Ali or PT-45678)..."
+                            class="w-full bg-zinc-900 border border-zinc-700 focus:border-blue-500 rounded-3xl px-5 py-3 text-sm pl-12 outline-none"
+                            onkeyup="if(event.key === 'Enter') searchPatient()">
+                        <i class="fas fa-search absolute left-5 top-3.5 text-zinc-500"></i>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-6">
+                    <!-- System Status -->
+                    <div class="flex items-center gap-2 text-xs bg-emerald-900/30 text-emerald-400 px-3 py-1 rounded-3xl">
+                        <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                        3 systems connected
+                    </div>
+
+                    <!-- User -->
+                    <div class="flex items-center gap-3">
+                        <div class="text-right">
+                            <div class="text-sm font-medium">Dr. Sarah Hassan</div>
+                            <div class="text-xs text-zinc-500">Kasr Al Ainy Hospital</div>
+                        </div>
+                        <div class="w-9 h-9 bg-zinc-700 rounded-2xl flex items-center justify-center text-xl">👩‍⚕️</div>
+                    </div>
+
+                    <button onclick="logout()" 
+                            class="px-5 py-2 text-sm text-zinc-400 hover:text-white border border-zinc-700 hover:border-zinc-400 rounded-2xl transition-colors">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard Layout -->
+    <div class="flex pt-16 h-screen overflow-hidden bg-zinc-950">
+        <!-- Sidebar -->
+        <div class="w-64 bg-zinc-900 border-r border-zinc-800 flex flex-col">
+            <div class="p-6 border-b border-zinc-800">
+                <div class="flex items-center gap-2 text-blue-400 text-xs font-medium tracking-widest">
+                    <i class="fas fa-hospital"></i>
+                    KASR AL AINY HOSPITAL
+                </div>
+            </div>
+            
+            <div class="flex-1 py-6 px-3 space-y-1">
+                <a href="#" onclick="switchTab(0); return false" class="sidebar-link active flex items-center gap-3 px-6 py-3 text-sm font-medium rounded-xl mx-2 text-blue-400">
+                    <i class="fas fa-home w-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" onclick="switchTab(1); return false" class="sidebar-link flex items-center gap-3 px-6 py-3 text-sm font-medium rounded-xl mx-2 text-zinc-400">
+                    <i class="fas fa-users w-5"></i>
+                    <span>Patients</span>
+                </a>
+                <a href="#" onclick="switchTab(2); return false" class="sidebar-link flex items-center gap-3 px-6 py-3 text-sm font-medium rounded-xl mx-2 text-zinc-400">
+                    <i class="fas fa-file-medical w-5"></i>
+                    <span>Records</span>
+                </a>
+                <a href="#" onclick="switchTab(3); return false" class="sidebar-link flex items-center gap-3 px-6 py-3 text-sm font-medium rounded-xl mx-2 text-zinc-400">
+                    <i class="fas fa-robot w-5"></i>
+                    <span>AI Assistant</span>
+                </a>
+                <a href="#" onclick="switchTab(4); return false" class="sidebar-link flex items-center gap-3 px-6 py-3 text-sm font-medium rounded-xl mx-2 text-zinc-400">
+                    <i class="fas fa-shield-alt w-5"></i>
+                    <span>Guardrails</span>
+                </a>
+            </div>
+            
+            <div class="p-4 border-t border-zinc-800 text-xs text-zinc-500">
+                <div class="bg-zinc-950 rounded-2xl p-4">
+                    <div class="flex items-center justify-between text-[10px]">
+                        <span>Connected Systems</span>
+                        <span class="text-emerald-400">3/4</span>
+                    </div>
+                    <div class="mt-3 space-y-2 text-[10px]">
+                        <div class="flex justify-between"><span class="text-emerald-400">• EMR</span><span class="source-tag bg-emerald-900 text-emerald-400">LIVE</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-400">• LabSys</span><span class="source-tag bg-emerald-900 text-emerald-400">LIVE</span></div>
+                        <div class="flex justify-between"><span class="text-amber-400">• Pharmacy</span><span class="source-tag bg-amber-900 text-amber-400">DELAYED</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Sub Header -->
+            <div class="h-14 border-b border-zinc-800 bg-zinc-900 px-8 flex items-center justify-between flex-shrink-0">
+                <div class="flex items-center gap-8 text-sm">
+                    <div onclick="switchMainTab(0)" id="main-tab-0" class="tab-button cursor-pointer border-b-2 border-blue-500 pb-3 text-blue-400 font-medium">Patient Overview</div>
+                    <div onclick="switchMainTab(1)" id="main-tab-1" class="tab-button cursor-pointer text-zinc-400 hover:text-zinc-200 pb-3">Labs</div>
+                    <div onclick="switchMainTab(2)" id="main-tab-2" class="tab-button cursor-pointer text-zinc-400 hover:text-zinc-200 pb-3">Medications</div>
+                    <div onclick="switchMainTab(3)" id="main-tab-3" class="tab-button cursor-pointer text-zinc-400 hover:text-zinc-200 pb-3">History</div>
+                </div>
+                
+                <div class="flex items-center gap-4 text-xs">
+                    <button onclick="fetchFromSystem('emr')" 
+                            class="px-4 py-1.5 bg-zinc-800 hover:bg-zinc-700 rounded-2xl flex items-center gap-2 text-emerald-400">
+                        <i class="fas fa-sync"></i>
+                        <span>EMR</span>
+                    </button>
+                    <button onclick="fetchFromSystem('lab')" 
+                            class="px-4 py-1.5 bg-zinc-800 hover:bg-zinc-700 rounded-2xl flex items-center gap-2 text-emerald-400">
+                        <i class="fas fa-sync"></i>
+                        <span>LAB</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="flex-1 overflow-auto p-8" id="main-content">
+                <!-- Patient Info -->
+                <div class="max-w-5xl mx-auto">
+                    <div class="flex justify-between items-start mb-8">
+                        <div>
+                            <div class="flex items-center gap-4">
+                                <div class="w-16 h-16 bg-zinc-700 rounded-3xl flex items-center justify-center text-4xl">🧔</div>
+                                <div>
+                                    <div class="flex items-center gap-3">
+                                        <h1 id="patient-name" class="text-3xl font-semibold heading-font">Ahmed Mahmoud</h1>
+                                        <span class="px-3 py-1 bg-blue-900 text-blue-300 text-xs rounded-3xl font-mono">PT-45678</span>
+                                    </div>
+                                    <p class="text-zinc-400">52 years • Male • Admitted 3 days ago for chest pain</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-right">
+                            <div class="text-xs text-zinc-500 mb-1">LAST UPDATED</div>
+                            <div class="text-emerald-400 text-sm font-medium">2 minutes ago • from 3 systems</div>
+                            <button onclick="showAIAssistant()" 
+                                    class="mt-4 flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-3xl text-sm">
+                                <i class="fas fa-robot"></i>
+                                <span>Ask AI Assistant</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Vitals -->
+                    <div class="grid grid-cols-4 gap-4 mb-8">
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 data-card">
+                            <div class="text-xs text-zinc-400">BLOOD PRESSURE</div>
+                            <div class="text-4xl font-semibold mt-2 heading-font">128/82</div>
+                            <div class="text-emerald-400 text-xs mt-1">Normal • Updated from EMR</div>
+                        </div>
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 data-card">
+                            <div class="text-xs text-zinc-400">HEART RATE</div>
+                            <div class="text-4xl font-semibold mt-2 heading-font">76</div>
+                            <div class="text-emerald-400 text-xs mt-1">bpm • Normal</div>
+                        </div>
+                        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 data-card">
+                            <div class="text-xs text-zinc-400">OXYGEN</div>
+                            <div class="text-4xl font-semibold mt-2 heading-font">97</div>
+                            <div class="text-emerald-400 text-xs mt-1">% • Good</div>
+                        </div>
+                        <div class="bg-zinc-900 border border-amber-800 rounded-3xl p-5 data-card">
+                            <div class="text-xs text-amber-400">ALLERGIES</div>
+                            <div class="text-4xl font-semibold mt-2 heading-font text-amber-400">PENICILLIN</div>
+                            <div class="text-xs mt-1">Critical • From Pharmacy System</div>
+                        </div>
+                    </div>
+
+                    <!-- AI Insights - Core of MediMerge -->
+                    <div class="mb-8 bg-gradient-to-r from-blue-900/30 to-purple-900/20 border border-blue-500/30 rounded-3xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-brain text-blue-400 text-2xl"></i>
+                                <h3 class="font-semibold text-lg">AI Orchestration Insights</h3>
+                            </div>
+                            <span class="px-3 py-1 text-xs bg-blue-500/20 text-blue-300 rounded-full flex items-center gap-1">
+                                <span class="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></span>
+                                LIVE AI
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 text-sm" id="ai-insights">
+                            <div class="bg-zinc-900/70 border border-blue-800 rounded-2xl p-4">
+                                <div class="text-blue-400 text-xs mb-2 font-medium">RISK DETECTED</div>
+                                <div class="font-medium">Potential drug interaction</div>
+                                <div class="text-xs text-zinc-400 mt-3">AI cross-referenced Pharmacy + EMR data. Metformin + contrast dye risk.</div>
+                                <div class="text-[10px] text-amber-400 mt-4">Sourced from 2 fragmented systems</div>
+                            </div>
+                            <div class="bg-zinc-900/70 border border-blue-800 rounded-2xl p-4">
+                                <div class="text-blue-400 text-xs mb-2 font-medium">SUMMARY</div>
+                                <div class="font-medium">Stable diabetes, elevated cardiac risk</div>
+                                <div class="text-xs text-zinc-400 mt-3">AI merged 14 records from 3 systems into 1 coherent view.</div>
+                                <div onclick="explainOrchestration()" class="cursor-pointer text-[10px] text-blue-400 hover:text-blue-300 mt-4 inline-flex items-center gap-1">
+                                    How AI did this <i class="fas fa-arrow-right text-xs"></i>
+                                </div>
+                            </div>
+                            <div class="bg-zinc-900/70 border border-blue-800 rounded-2xl p-4">
+                                <div class="text-blue-400 text-xs mb-2 font-medium">RECOMMENDATION</div>
+                                <div class="font-medium">Schedule echo in 48hrs</div>
+                                <div class="text-xs text-zinc-400 mt-3">Based on combined history + labs. Not present in any single system.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Labs -->
+                    <div class="mb-8">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-medium text-lg">Recent Lab Results</h3>
+                            <span onclick="fetchFromSystem('lab')" class="text-blue-400 text-xs cursor-pointer hover:underline">Refresh from Lab System →</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 data-card">
+                                <div class="flex justify-between">
+                                    <div>
+                                        <div class="text-sm text-zinc-400">HbA1c</div>
+                                        <div class="text-3xl font-semibold mt-1">6.8%</div>
+                                    </div>
+                                    <div class="source-tag bg-blue-900 text-blue-400">LAB</div>
+                                </div>
+                                <div class="text-xs text-emerald-400 mt-6">Within normal range</div>
+                            </div>
+                            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 data-card">
+                                <div class="flex justify-between">
+                                    <div>
+                                        <div class="text-sm text-zinc-400">Creatinine</div>
+                                        <div class="text-3xl font-semibold mt-1">1.1</div>
+                                    </div>
+                                    <div class="source-tag bg-blue-900 text-blue-400">LAB</div>
+                                </div>
+                                <div class="text-xs text-emerald-400 mt-6">Normal kidney function</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Medications -->
+                    <div>
+                        <h3 class="font-medium text-lg mb-4">Current Medications</h3>
+                        <div class="space-y-3">
+                            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 flex justify-between items-center data-card">
+                                <div class="flex items-center gap-4">
+                                    <i class="fas fa-pills text-blue-400 text-2xl"></i>
+                                    <div>
+                                        <div class="font-medium">Aspirin 81mg</div>
+                                        <div class="text-xs text-zinc-400">Daily • From Pharmacy System</div>
+                                    </div>
+                                </div>
+                                <span class="source-tag bg-purple-900 text-purple-300">PHARMACY</span>
+                            </div>
+                            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 flex justify-between items-center data-card">
+                                <div class="flex items-center gap-4">
+                                    <i class="fas fa-pills text-blue-400 text-2xl"></i>
+                                    <div>
+                                        <div class="font-medium">Metformin 500mg</div>
+                                        <div class="text-xs text-zinc-400">Twice daily</div>
+                                    </div>
+                                </div>
+                                <span class="source-tag bg-purple-900 text-purple-300">PHARMACY</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar - Quick Info -->
+        <div class="w-80 bg-zinc-900 border-l border-zinc-800 flex flex-col">
+            <div class="p-6">
+                <h4 class="uppercase text-xs tracking-widest text-zinc-500 mb-4">Patient Timeline</h4>
+                <div class="space-y-6 text-sm">
+                    <div class="flex gap-4">
+                        <div class="w-2 h-2 mt-2 bg-blue-400 rounded-full"></div>
+                        <div class="flex-1">
+                            <div class="text-xs text-zinc-500">2 hours ago</div>
+                            <div class="font-medium">Lab results received from LabSys</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-2 h-2 mt-2 bg-emerald-400 rounded-full"></div>
+                        <div class="flex-1">
+                            <div class="text-xs text-zinc-500">Yesterday</div>
+                            <div class="font-medium">Prescription updated in Pharmacy</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-2 h-2 mt-2 bg-amber-400 rounded-full"></div>
+                        <div class="flex-1">
+                            <div class="text-xs text-zinc-500">3 days ago</div>
+                            <div class="font-medium">Admitted to Cardiology</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-auto border-t border-zinc-800 p-6">
+                <div onclick="showSecurityModal()" class="cursor-pointer bg-amber-900/30 border border-amber-400/30 rounded-3xl p-5 text-xs">
+                    <div class="flex items-center gap-2 text-amber-400 mb-3">
+                        <i class="fas fa-lock"></i>
+                        <span class="font-medium">DATA GUARDRAILS ACTIVE</span>
+                    </div>
+                    <div class="text-amber-300/90">Patient consent verified. Access logged. PHI protected under Egyptian data law.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Simple AI Modal placeholder (not used in main flow) -->
+
+    <script>
+        // MediMerge Dashboard JavaScript
+        let currentPatient = {
+            name: "Ahmed Mahmoud",
+            id: "PT-45678"
+        };
+
+        // Mock AI responses
+        const aiResponses = {
+            "default": "Based on aggregated records from EMR, Lab, and Pharmacy systems:\n\nThe patient has a history of type 2 diabetes and hypertension. Recent labs show stable HbA1c. Penicillin allergy noted.",
+            "allergies": "Patient has a severe allergy to PENICILLIN. This was pulled from the Pharmacy system. No other major allergies recorded.",
+            "labs": "Latest labs (2 hours ago):\n• HbA1c: 6.8% (normal)\n• Creatinine: 1.1 mg/dL (normal)\n• Glucose: 142 mg/dL",
+            "history": "Patient admitted 3 days ago with chest pain. Previous visit 6 months ago for diabetes follow-up. Records merged from 3 different hospital systems."
+        };
+
+        function searchPatient() {
+            const query = document.getElementById('patient-search').value.trim();
+            if (!query) return;
+            
+            const nameEl = document.getElementById('patient-name');
+            
+            if (query.toLowerCase().includes('ahmed') || query.includes('45678')) {
+                nameEl.textContent = "Ahmed Mahmoud";
+                currentPatient = {name: "Ahmed Mahmoud", id: "PT-45678"};
+                alert("✅ Patient record loaded from multiple systems!");
+            } else if (query.toLowerCase().includes('sara') || query.toLowerCase().includes('sara')) {
+                nameEl.textContent = "Sara Khalid";
+                currentPatient = {name: "Sara Khalid", id: "PT-89234"};
+                alert("✅ Loaded Sara Khalid's unified record.");
+            } else {
+                alert("Patient found in hospital database. (Demo - showing sample data)");
+            }
+        }
+
+        function switchTab(tabIndex) {
+            // Simple tab highlighting
+            const links = document.querySelectorAll('.sidebar-link');
+            links.forEach((link, index) => {
+                if (index === tabIndex) {
+                    link.classList.add('active', 'text-blue-400');
+                } else {
+                    link.classList.remove('active', 'text-blue-400');
+                }
+            });
+            
+            if (tabIndex === 3) {
+                showAIAssistant();
+            } else if (tabIndex === 4) {
+                showSecurityModal();
+            }
+        }
+
+        function switchMainTab(tabIndex) {
+            const tabs = document.querySelectorAll('.tab-button');
+            tabs.forEach((tab, i) => {
+                if (i === tabIndex) {
+                    tab.classList.add('border-b-2', 'border-blue-500', 'text-blue-400');
+                } else {
+                    tab.classList.remove('border-b-2', 'border-blue-500', 'text-blue-400');
+                }
+            });
+            
+            // For demo, just alert
+            if (tabIndex > 0) {
+                const messages = ["Showing labs...", "Showing medications...", "Showing full history from all systems..."];
+                alert(messages[tabIndex-1] + "\n\n(This would switch content in a full version)");
+            }
+        }
+
+        function fetchFromSystem(system) {
+            const messages = {
+                'emr': '✅ Pulled latest clinical notes from EMR system',
+                'lab': '✅ Retrieved lab results from LabSys (2 min ago)'
+            };
+            alert(messages[system] || '✅ Data synchronized from system');
+            
+            // Simulate update
+            const updated = document.createElement('div');
+            updated.className = 'fixed bottom-4 right-4 bg-emerald-600 text-white text-xs px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2';
+            updated.innerHTML = `✅ ${system.toUpperCase()} data refreshed`;
+            document.body.appendChild(updated);
+            
+            setTimeout(() => updated.remove(), 2500);
+        }
+
+        function showAIAssistant() {
+            const query = prompt("💡 Ask MediMerge AI:\n\nHow does it connect systems? What risks? What should I do next?", "How did you merge the data from different systems?");
+            
+            if (!query) return;
+            
+            let response = aiResponses.default;
+            const q = query.toLowerCase();
+            
+            if (q.includes('merge') || q.includes('connect') || q.includes('orchestrat') || q.includes('how')) {
+                response = "I act as an orchestration layer.\n\n1. Detected data in EMR (clinical notes)\n2. Queried LabSys for latest results\n3. Cross-checked Pharmacy for medications\n\nI translated formats, resolved conflicts, and generated this unified view + insights without changing any original system.";
+            } else if (q.includes('allerg') || q.includes('penicillin')) {
+                response = aiResponses.allergies;
+            } else if (q.includes('risk') || q.includes('interaction')) {
+                response = "AI found a moderate risk: Patient is on Metformin (from Pharmacy) and may need contrast dye (from upcoming radiology order in EMR). I flagged this because no single system had the full picture.";
+            }
+            
+            alert("🤖 MediMerge AI Orchestrator:\n\n" + response + "\n\nThis demonstrates the core value: AI as the 'translator' between fragmented healthcare systems in Egypt.");
+        }
+
+        function explainOrchestration() {
+            alert("🔄 HOW MEDIMERGE AI WORKS:\n\n" + 
+                "1. Systems don't talk → AI listens to all\n" + 
+                "2. Normalizes different data formats (one uses codes, another uses text)\n" + 
+                "3. Applies clinical guardrails & Egyptian privacy rules\n" + 
+                "4. Generates insights that no single system could provide\n\n" + 
+                "Result: Doctor sees complete picture in hallway without learning new software.");
+        }
+
+        function showSecurityModal() {
+            alert("🔒 DATA GUARDRAILS\n\n• Patient consent: ✓ Verified\n• Data sources: EMR, LabSys, Pharmacy\n• Access logged for audit\n• PHI encrypted and compliant with Egyptian law\n\nNo data shared without authorization.");
+        }
+
+        function logout() {
+            if (confirm("Logout from MediMerge?")) {
+                window.location.reload();
+            }
+        }
+
+        // Close modals if they exist
+        function closeModals() {
+            const modals = document.querySelectorAll('.hidden[id*="Modal"]');
+            modals.forEach(modal => {
+                if (modal) modal.classList.add('hidden');
+            });
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', function(e) {
+            if (e.key === "Escape") {
+                closeModals();
+            }
+            if (e.metaKey && e.key === "k") {
+                e.preventDefault();
+                const search = document.getElementById('patient-search');
+                if (search) search.focus();
+            }
+        });
+
+        // Initialize Dashboard
+        window.onload = function() {
+            console.log('%c✅ MediMerge Dashboard Ready! 🎉', 'color:#3b82f6; font-family:monospace; font-size:14px');
+            console.log('%c- Search for patients using the top bar', 'color:#64748b');
+            console.log('%c- Try the AI Assistant button', 'color:#64748b');
+            console.log('%c- Click "EMR" or "LAB" buttons to simulate integration', 'color:#64748b');
+            console.log('%c- Press CMD/CTRL + K to focus search', 'color:#64748b');
+            
+            // Auto focus search after load
+            setTimeout(() => {
+                const searchInput = document.getElementById('patient-search');
+                if (searchInput) searchInput.focus();
+            }, 800);
+            
+            // Make sidebar links look better
+            const activeLink = document.querySelector('.sidebar-link.active');
+            if (activeLink) activeLink.style.borderLeft = '3px solid rgb(59 130 246)';
+        };
+    </script>
+</body>
+</html>

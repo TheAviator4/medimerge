@@ -1,0 +1,5 @@
+# Ignore unnecessary files
+.grok/
+*.log
+.DS_Store
+node_modules/
